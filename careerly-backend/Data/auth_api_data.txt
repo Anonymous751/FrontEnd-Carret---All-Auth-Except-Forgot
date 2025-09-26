@@ -1,0 +1,243 @@
+Auth API Notes
+
+These APIs handle all authentication-related operations, including registration, OTP verification, login, password reset, and logout.
+
+1️⃣ Register New User
+
+Route: POST /api/auth/register
+
+Access: Public
+
+Headers:
+
+Content-Type: application/json
+
+
+Body (JSON):
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "Password123",
+  "role": "seeker",  // optional, defaults to 'seeker'
+  "bio": "Frontend Developer",
+  "location": { "city": "Delhi", "country": "India" },
+  "phone": "1234567890",
+  "avatarId": "abc123",
+  "skills": ["React", "JavaScript"],
+  "socials": { "github": "https://github.com/john" },
+  "subscription": { "tier": "free" }
+}
+
+
+Response Example:
+
+{
+  "success": true,
+  "message": "User registered successfully",
+  "user": { /* user document */ },
+  "otp": "123456"  // for dev/testing
+}
+
+
+Notes:
+
+Generates an OTP for verification.
+
+Email must be unique.
+
+Password is hashed before saving.
+
+The otp is returned for development/testing; in production, it should be sent via email/SMS.
+
+2️⃣ Verify OTP
+
+Route: POST /api/auth/verify-otp
+
+Access: Public
+
+Headers:
+
+Content-Type: application/json
+
+
+Body (JSON):
+
+{
+  "email": "john@example.com",
+  "otp": "123456"
+}
+
+
+Response Example:
+
+{
+  "success": true,
+  "message": "OTP verified. You can now login."
+}
+
+
+Notes:
+
+Marks user as verified.
+
+OTP must match and not be expired.
+
+After verification, isVerified is set to true in the user document.
+
+3️⃣ Login User
+
+Route: POST /api/auth/login
+
+Access: Public
+
+Headers:
+
+Content-Type: application/json
+
+
+Body (JSON):
+
+{
+  "email": "john@example.com",
+  "password": "Password123"
+}
+
+
+Response Example:
+
+{
+  "success": true,
+  "message": "Login successful",
+  "token": "<JWT_TOKEN>"
+}
+
+
+Notes:
+
+Only verified users can login.
+
+Returns a JWT token, which must be used for authenticated routes.
+
+Compares the entered password with the hashed password in DB.
+
+4️⃣ Forgot Password (Generate OTP)
+
+Route: POST /api/auth/forgot-password
+
+Access: Public
+
+Headers:
+
+Content-Type: application/json
+
+
+Body (JSON):
+
+{
+  "email": "john@example.com"
+}
+
+
+Response Example:
+
+{
+  "success": true,
+  "message": "Password reset OTP sent successfully",
+  "otp": "654321"  // returned for dev/testing
+}
+
+
+Notes:
+
+Generates an OTP for password reset, stored in otp field with expiry.
+
+OTP is valid for a short duration (default 10 minutes).
+
+In production, OTP should be sent via email/SMS instead of being returned in response.
+
+5️⃣ Reset Password
+
+Route: POST /api/auth/reset-password
+
+Access: Public
+
+Headers:
+
+Content-Type: application/json
+
+
+Body (JSON):
+
+{
+  "email": "john@example.com",
+  "otp": "654321",
+  "newPassword": "NewPassword123"
+}
+
+
+Response Example:
+
+{
+  "success": true,
+  "message": "Password reset successfully"
+}
+
+
+Notes:
+
+Validates OTP and expiry.
+
+Updates the password after hashing.
+
+Clears OTP fields after successful reset.
+
+6️⃣ Logout User
+
+Route: POST /api/auth/logout
+
+Access: Private (JWT required)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None
+
+Response Example:
+
+{
+  "success": true,
+  "message": "Logout successful"
+}
+
+
+Notes:
+
+Stateless JWT logout.
+
+Optional: you can implement token blacklist to invalidate tokens.
+
+For stateless JWT, server just returns success.
+
+✅ General Notes for Auth APIs
+
+JWT Authentication:
+
+Login returns a token; must be included in Authorization header for protected routes like logout.
+
+OTP Handling:
+
+Registration and forgot password use OTP for verification.
+
+OTP is time-limited and cleared after use.
+
+Password Security:
+
+All passwords are hashed using bcrypt.
+
+Roles:
+
+Default role is seeker. You can assign recruiter or admin during registration if your system allows.

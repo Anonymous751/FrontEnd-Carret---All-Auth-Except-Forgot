@@ -1,0 +1,75 @@
+Notification APIs
+
+-----------------------------------------------------------------------------
+1️⃣ List User Notifications
+
+Route: GET /api/notifications/
+
+Access: Authenticated users (any role)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters: (Optional)
+
+page → page number for pagination
+
+limit → number of notifications per page
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/notifications/?page=1&limit=10
+
+
+Notes:
+
+Returns notifications for the logged-in user only.
+
+Sorted by newest first (createdAt: -1).
+
+Only authenticated users can access; protect middleware enforces this.
+--------------------------------------------------------------------------
+2️⃣ Mark Notification as Read
+
+Route: PUT /api/notifications/:id/read
+
+Access: Authenticated users (any role)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+URL Parameter:
+
+:id → Notification ObjectId
+
+Body: None
+
+Example:
+
+PUT http://localhost:1551/api/notifications/64ff7e4a8a1234567890abcd/read
+
+
+Notes:
+
+Marks a specific notification as read.
+
+Only the owner of the notification can mark it as read.
+
+Returns updated notification object with read: true.
+
+✅ General Notes
+
+Authentication: Both routes require Bearer JWT in headers.
+
+Ownership: Users can only access or modify their own notifications.
+
+Sorting: Notifications are always returned in descending order of creation.
+
+No Role Restriction: All authenticated users can access notifications; no recruiter/admin/seeker restriction required.

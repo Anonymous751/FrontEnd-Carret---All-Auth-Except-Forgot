@@ -1,0 +1,150 @@
+Subscription APIs
+1️⃣ Get Current Subscription
+
+Route: GET /api/subscriptions/
+
+Access: Authenticated users
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/subscriptions/
+
+
+Notes:
+
+Returns the currently active subscription of the logged-in user.
+
+Populates subscription plan details.
+
+Only authenticated users can access.
+
+-----------------------------------------------------------------
+
+2️⃣ List Available Subscription Plans
+
+Route: GET /api/subscriptions/plans
+
+Access: Authenticated users
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/subscriptions/plans
+
+
+Notes:
+
+Returns all available subscription plans from SubscriptionPlan collection.
+
+Users can view options for upgrade/downgrade.
+
+-----------------------------------------------------------------------------------------
+
+3️⃣ Upgrade Subscription
+
+Route: POST /api/subscriptions/upgrade
+
+Access: Authenticated users
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example:
+
+{
+  "planId": "64ff7e4a8a1234567890abcd"
+}
+
+
+Notes:
+
+Upgrades the logged-in user to a new subscription plan.
+
+Updates plan, tier, expiration date, and isActive status.
+
+Only authenticated users can perform this action.
+
+-------------------------------------------------------------------------------------------------
+
+4️⃣ Downgrade Subscription
+
+Route: POST /api/subscriptions/downgrade
+
+Access: Authenticated users
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example:
+
+{
+  "planId": "64ff7e4a8a1234567890abcd"
+}
+
+
+Notes:
+
+Downgrades the logged-in user to a lower-tier plan.
+
+Logic is similar to upgrade.
+
+Only authenticated users can perform this action.
+
+------------------------------------------------------------------
+5️⃣ Checkout Subscription (Payment)
+
+Route: POST /api/subscriptions/checkout
+
+Access: Authenticated users
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example:
+
+{
+  "planId": "64ff7e4a8a1234567890abcd"
+}
+
+
+Notes:
+
+Initiates a mock checkout for the selected subscription plan.
+
+Can be integrated with Stripe/PayPal/Razorpay later.
+
+Returns plan name and amount for payment.
+
+Only authenticated users can access.
+
+✅ General Notes
+
+Authentication: All subscription routes require Bearer JWT in headers.
+
+User-Specific: Operations (get, upgrade, downgrade, checkout) are performed only on the logged-in user.
+
+Plan Validation: planId must exist in SubscriptionPlan collection; otherwise, an error is returned.
+
+Upgrade/Downgrade: Updates tier, plan, and expiresAt fields automatically.

@@ -1,0 +1,157 @@
+Application API Notes
+1️⃣ Apply to a Job
+
+Route: POST /api/applications/apply-job
+
+Access: Seeker (authenticated)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: multipart/form-data
+
+
+Body: FormData
+
+Key: resume → File (PDF/image of the resume)
+
+Other optional fields in body if your controller supports (e.g., cover letter, message)
+
+Example: Upload resume while applying:
+
+Key: resume
+Value: frontend-developer.pdf
+
+=================================================================
+
+Example in Postman form-data:
+key: jobId            -> Job (Object_id)
+Key: resume           → File: frontend-developer.pdf
+Key: coverLetter      → Text: "I am passionate about frontend development..."
+Key: message          → Text: "Looking forward to contributing to your team."
+Key: expectedSalary   → Text: 60000
+Key: portfolioUrl     → Text: https://github.com/kamanpreet
+
+================================================================
+
+
+Notes: Only users with role seeker can apply. The uploaded file is stored in GridFS and metadata is linked to the application.
+
+2️⃣ List Own Applications
+
+Route: GET /api/applications/list-own-jobs
+
+Access: Seeker (authenticated)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters (Optional):
+
+page → pagination
+
+limit → items per page
+
+search → text search (optional, e.g., job title or company)
+
+Body: None
+
+Notes: Returns all applications submitted by the logged-in seeker.
+
+3️⃣ Get Single Application
+
+Route: GET /api/applications/get-single-application/:id
+
+Access: Seeker (owner) or Recruiter (for their job applicants)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Application ObjectId
+
+Body: None
+
+Notes: Seeker can view their own application. Recruiter can view applications for their job postings only.
+
+4️⃣ Update Application Status
+
+Route: PUT /api/applications/:id/update-status
+
+Access: Recruiter (owner of job)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example:
+
+{
+  "status": "shortlisted"
+}
+
+
+Notes: Recruiter can update the status of an applicant for their job. Allowed status values could be: "pending" | "shortlisted" | "rejected" | "hired".
+
+5️⃣ Delete an Application
+
+Route: DELETE /api/applications/delete-application/:id
+
+Access: Seeker (owner) or Admin
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Application ObjectId
+
+Body: None
+
+Notes: Allows deleting an application. Seeker can delete their own applications; admin can delete any.
+
+6️⃣ List All Applicants for a Job
+
+Route: GET /api/applications/job/list-all-applicants-from-single-job/:jobId
+
+Access: Recruiter (owner of the job)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :jobId → Job ObjectId
+
+Query Parameters (Optional):
+
+page → pagination
+
+limit → number of applicants per page
+
+status → filter applicants by status (optional)
+
+Body: None
+
+Notes: Returns all applicants for a specific job. Only the recruiter who posted the job can access this list.
+
+✅ General Notes for Application APIs
+
+Authentication: All routes require Bearer JWT token.
+
+Roles:
+
+Seeker → can apply, list own applications, get own application, delete own applications.
+
+Recruiter → can view applicants for their jobs, update application status.
+
+Admin → can delete any application.
+
+File Upload: apply-job requires multipart/form-data with field name resume. GridFS stores the file and links metadata to the application.
+
+Optional Filters: Pagination and status filtering are available for list routes.

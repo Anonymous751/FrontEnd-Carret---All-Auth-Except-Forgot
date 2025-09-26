@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* =================== ADMIN - Calm Blue =================== */
+[data-theme="light"][data-role="admin"] {
+  --color-role-primary: #3b82f6;        /* brighter calm blue */
+  --color-role-primary-dark: #1e40af;   /* darker blue for hover/buttons */
+  --color-role-surface: #ebf4ff;        /* soft light background */
+  --color-role-hover: #bfdbfe;          /* hover cards/buttons */
+  --color-role-text: #1e3a8a;           /* dark navy text */
+}
+
+[data-theme="dark"][data-role="admin"] {
+  --color-role-primary: #60a5fa;        /* soft bright blue */
+  --color-role-primary-dark: #1e3a8a;
+  --color-role-surface: #1e293b;        /* dark slate background */
+  --color-role-hover: #475569;          /* subtle hover */
+  --color-role-text: #f0f9ff;           /* light text */
+}
+
+/* =================== RECRUITER - Vibrant Purple =================== */
+[data-theme="light"][data-role="recruiter"] {
+  --color-role-primary: #c084fc;        /* soft vibrant purple */
+  --color-role-primary-dark: #7e22ce;   /* deeper purple */
+  --color-role-surface: #f3e8ff;        /* light lavender */
+  --color-role-hover: #e9d5ff;          /* subtle hover */
+  --color-role-text: #4b0082;           /* deep purple text */
+}
+
+[data-theme="dark"][data-role="recruiter"] {
+  --color-role-primary: #d8b4fe;        /* light violet */
+  --color-role-primary-dark: #7e22ce;   /* hover/deep */
+  --color-role-surface: #1c1730;        /* dark purple background */
+  --color-role-hover: #3a2c52;          /* hover card/button */
+  --color-role-text: #e9d5ff;           /* soft text */
+}
+
+/* =================== SEEKER - Fresh Green =================== */
+[data-theme="light"][data-role="seeker"] {
+  --color-role-primary: #34d399;        /* mint green */
+  --color-role-primary-dark: #059669;   /* darker green hover */
+  --color-role-surface: #ecfdf5;        /* light background */
+  --color-role-hover: #a7f3d0;          /* hover card/button */
+  --color-role-text: #065f46;           /* dark green text */
+}
+
+[data-theme="dark"][data-role="seeker"] {
+  --color-role-primary: #10b981;        /* bright soft green */
+  --color-role-primary-dark: #047857;   /* dark green hover */
+  --color-role-surface: #052e16;        /* deep green background */
+  --color-role-hover: #064e3b;          /* hover card/button */
+  --color-role-text: #d1fae5;           /* light text */
+}
+
+
+[data-theme="light"][data-role="admin"] {
+  --color-role-button-text: white;
+}
+
+[data-theme="dark"][data-role="admin"] {
+  --color-role-button-text: var(--color-role-text);
+}
+
+[data-theme="light"][data-role="recruiter"] {
+  --color-role-button-text: white;
+}
+
+[data-theme="dark"][data-role="recruiter"] {
+  --color-role-button-text: var(--color-role-text);
+}
+
+[data-theme="light"][data-role="seeker"] {
+  --color-role-button-text: white;
+}
+
+[data-theme="dark"][data-role="seeker"] {
+  --color-role-button-text: var(--color-role-text);
+}

@@ -1,0 +1,129 @@
+Notification & Subscription APIs Notes
+1️⃣ Notifications API
+
+GET /api/notifications
+
+Role: user
+
+Description: List all notifications for the logged-in user
+
+Request Body: None
+
+Response: Array of notifications
+
+PUT /api/notifications/:id/read
+
+Role: user
+
+Description: Mark a specific notification as read
+
+Request Body: None
+
+Response: Updated notification object
+
+Notification Object Fields:
+
+_id: Notification ID
+
+user: ID of the user who owns this notification
+
+type: Type of notification (e.g., subscription)
+
+message: Notification message
+
+read: Boolean indicating if the notification has been read
+
+createdAt / updatedAt: Timestamps
+
+----------------------------------------------------------------
+
+2️⃣ Subscription API
+
+GET /api/subscription
+
+Role: user
+
+Description: Get current subscription info of the logged-in user
+
+Request Body: None
+
+Response: Subscription object
+
+-----------------------------------------------------
+
+GET /api/subscription/plans
+
+Role: user
+
+Description: List all available subscription plans
+
+Request Body: None
+
+Response: Array of plan objects
+
+--------------------------------------------------------------
+
+POST /api/subscription/upgrade
+
+Role: user
+
+Description: Upgrade subscription plan
+
+Request Body: { "planId": "<planId>" }
+
+Response: Updated subscription object
+---------------------------------------------------------------------
+POST /api/subscription/downgrade
+
+Role: user
+
+Description: Downgrade subscription plan
+
+Request Body: { "planId": "<planId>" }
+
+Response: Updated subscription object
+----------------------------------------------------------------------
+
+POST /api/subscription/checkout
+
+Role: user
+
+Description: Payment checkout for subscription (Stripe / PayPal / Razorpay)
+
+Request Body: { "planId": "<planId>" }
+
+Response: Payment/checkout info
+
+Subscription Object Fields:
+
+plan: Object containing plan details (name, price, duration, features)
+
+tier: Current tier name (e.g., Pro, Enterprise)
+
+expiresAt: Expiration date of current subscription
+
+isActive: Boolean indicating if subscription is active
+
+===============================================================================
+
+Subscription Plan Object Fields:
+
+_id: Plan ID
+
+name: Plan name (e.g., Free, Pro, Enterprise)
+
+price: Plan price
+
+durationInDays: Plan duration in days
+
+features: Array of features included
+
+Notes / Tips
+
+All routes are protected — user must be logged in (protect middleware).
+
+Subscription upgrades/downgrades automatically update expiresAt.
+
+Checkout API can integrate with payment gateways later.
+
+Notifications can be triggered automatically for subscription events like upgrade, downgrade, or expiry.

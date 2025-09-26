@@ -1,0 +1,235 @@
+1️⃣ Create New Resume
+
+Route: POST /api/resumes/create-resume
+Access: Seeker (must be authenticated)
+Purpose: Create a new resume for the logged-in user
+
+Sample JSON Body:
+
+{
+  "title": "Frontend Developer Resume",
+  "textSearch": "Experienced React developer with 3 years building SPAs",
+  "public": true,
+  "tags": ["React", "JavaScript", "CSS"]
+}
+
+
+Notes:
+
+textSearch is optional; can be used for internal searching.
+
+public is optional; default is false.
+
+Files are uploaded separately using the upload route.
+
+2️⃣ List Resumes
+
+Route: GET /api/resumes/get-resumes
+Access: Seeker/Recruiter/Admin
+Query Parameters: (optional for filtering/pagination)
+
+?page=1&limit=10&search=React&public=true
+
+
+page → pagination
+
+limit → number of resumes per page
+
+search → search by title/textSearch/tags
+
+public → filter only public resumes
+
+No JSON body required, just query params.
+
+3️⃣ Get Single Resume
+
+Route: GET /api/resumes/:id
+Access: Authenticated (own or public resume)
+
+No JSON body required
+
+URL param: :id → Resume ObjectId
+
+4️⃣ Update Resume
+
+Route: PUT /api/resumes/:id
+Access: Owner (seeker)
+Purpose: Update a resume
+
+Sample JSON Body:
+
+{
+  "title": "Updated Frontend Developer Resume",
+  "textSearch": "Updated text content about skills",
+  "public": false,
+  "tags": ["React", "Vue", "CSS"]
+}
+
+
+Notes: Only fields provided will be updated.
+
+5️⃣ Delete Resume
+
+Route: DELETE /api/resumes/:id
+Access: Owner (seeker)
+Purpose: Remove a resume
+
+No JSON body required
+
+URL param: :id → Resume ObjectId
+
+6️⃣ Upload File to Resume
+
+Route: POST /api/resumes/:id/upload-file
+Access: Owner (seeker)
+Purpose: Upload PDF/image to a resume using GridFS
+
+FormData Example (multipart/form-data):
+
+Key: file
+Value: (choose file to upload)
+
+
+Notes: Field name must be "file". File metadata will be stored in resume document.
+
+7️⃣ Download Specific File
+
+Route: GET /api/resumes/:id/download-file/:fileId
+Access: Authenticated
+Purpose: Download a specific file uploaded to resume
+
+URL params:
+
+:id → Resume ObjectId
+
+:fileId → GridFS file ObjectId
+
+No JSON body required
+
+✅ Summary Table
+Method	URL	Access	JSON / FormData
+POST	/create-resume	Seeker	{ title, textSearch?, public?, tags? }
+GET	/get-resumes	Seeker/Recruiter/Admin	Query params: page, limit, search, public
+GET	/:id	Auth	None
+PUT	/:id	Seeker	{ title?, textSearch?, public?, tags? }
+DELETE	/:id	Seeker	None
+POST	/:id/upload	Seeker	FormData: key="file", value=(file)
+GET	/:id/download/:fileId	Auth	None
+
+If you want, I can also provide ready-to-use example JSONs for testing in Postman for each route, including uploads and filters.
+
+Do you want me to do that?
+
+You said:
+yes 
+ChatGPT said:
+
+Perfect! Here’s a full Postman-ready example JSON/data for each resume route, including file uploads and filters.
+
+1️⃣ Create New Resume
+
+POST http://localhost:1551/api/resumes/create-resume
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body (raw JSON):
+
+{
+  "title": "Frontend Developer Resume",
+  "textSearch": "Experienced React developer with 3 years building SPAs",
+  "public": true,
+  "tags": ["React", "JavaScript", "CSS"]
+}
+
+2️⃣ List Resumes (Own or Filtered)
+
+GET http://localhost:1551/api/resumes/get-resumes?page=1&limit=10&search=React&public=true
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None (query parameters in URL)
+
+3️⃣ Get Single Resume
+
+GET http://localhost:1551/api/resumes/<RESUME_ID>
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None
+
+4️⃣ Update Resume
+
+PUT http://localhost:1551/api/resumes/<RESUME_ID>
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body (raw JSON):
+
+{
+  "title": "Updated Frontend Developer Resume",
+  "textSearch": "Updated text content about skills and projects",
+  "public": false,
+  "tags": ["React", "Vue", "CSS"]
+}
+
+5️⃣ Delete Resume
+
+DELETE http://localhost:1551/api/resumes/<RESUME_ID>
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None
+
+6️⃣ Upload File to Resume (PDF/Image)
+
+POST http://localhost:1551/api/resumes/<RESUME_ID>/upload-file
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: multipart/form-data
+
+
+Body (form-data):
+
+Key: file
+Type: File
+Value: <Choose your PDF or image>
+
+
+The uploaded file will be stored in GridFS, and its metadata will be saved in the resume document (fileId, filename, mimeType, size).
+
+7️⃣ Download Specific File
+
+GET http://localhost:1551/api/resumes/<RESUME_ID>/download-file/<FILE_ID>
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Body: None
+
+This will return the file as a downloadable stream.
+
+🔹 Quick Notes
+
+<JWT_TOKEN> → Replace with the token you get from login.
+
+<RESUME_ID> → ObjectId of the resume document.
+
+<FILE_ID> → GridFS ObjectId of the uploaded file (comes from upload response).
+
+You can test all these easily in Postman by setting the correct method, URL, headers, and body type.
+
+If you want, I can also make a full example Postman collection JSON for all these routes so you can import and test everything immediately.

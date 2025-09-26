@@ -1,0 +1,150 @@
+1️⃣ GET /api/user/me – Get own profile
+
+Method: GET
+
+Auth: Required
+
+Request Body: None
+
+Headers:
+
+Authorization: Bearer <your_jwt_token>
+
+
+Response Example:
+
+{
+  "_id": "650d1f3b2a1c4f00123abcd1",
+  "firstName": "Michael",
+  "lastName": "Johnson",
+  "email": "michael.johnson@example.com",
+  "role": "seeker",
+  "bio": "Passionate software engineer...",
+  "location": {
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "USA"
+  },
+  "phone": "+1 415-555-9876",
+  "skills": ["JavaScript", "React", "Node.js"],
+  "socials": {
+    "linkedin": "https://linkedin.com/in/michaeljohnson",
+    "github": "https://github.com/michaeljohnson"
+  },
+  "isVerified": false,
+  "subscription": {
+    "tier": "pro",
+    "expiresAt": "2025-12-31T23:59:59.000Z"
+  }
+}
+
+2️⃣ PUT /api/user/me – Update own profile
+
+Method: PUT
+
+Auth: Required
+
+Request Body Example:
+
+{
+  "firstName": "Michael",
+  "lastName": "Johnson",
+  "bio": "Updated bio here",
+  "location": {
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "USA"
+  },
+  "phone": "+1 415-555-0000",
+  "skills": ["JavaScript", "React", "Node.js", "TypeScript"],
+  "socials": {
+    "linkedin": "https://linkedin.com/in/michaeljohnson",
+    "github": "https://github.com/michaeljohnson"
+  }
+}
+
+
+Only include fields you want to update.
+
+3️⃣ PUT /api/user/me/password – Change password
+
+Method: PUT
+
+Auth: Required
+
+Request Body Example:
+
+{
+  "oldPassword": "Michael@123",
+  "newPassword": "Michael@456"
+}
+
+4️⃣ GET /api/user/:id – Get any user profile (admin only)
+
+Method: GET
+
+Auth: Admin required
+
+URL Params: id = user ID
+
+Example URL: /api/user/650d1f3b2a1c4f00123abcd1
+
+5️⃣ GET /api/users – List users with filters
+
+Method: GET
+
+Auth: Admin required
+
+Query Params Example:
+
+?page=1&limit=10&role=seeker&search=React
+
+
+Explanation:
+
+page → Pagination page
+
+limit → Items per page
+
+role → Filter by role (seeker, recruiter, admin)
+
+search → Text search on firstName, lastName, bio, or skills
+
+6️⃣ DELETE /api/user/:id – Delete user (admin only)
+
+Method: DELETE
+
+Auth: Admin required
+
+URL Params: id = user ID
+
+Example URL: /api/user/650d1f3b2a1c4f00123abcd1
+
+Response Example:
+
+{
+  "message": "User deleted successfully"
+}
+
+7️⃣ GET /api/user/:id/resumes – List resumes of a user
+
+Method: GET
+
+Auth: Authenticated user or admin
+
+URL Params: id = user ID
+
+Response Example:
+
+[
+  {
+    "title": "Frontend Developer Resume",
+    "fileUrl": "https://example.com/resumes/frontend.pdf",
+    "uploadedAt": "2025-05-10T12:30:00.000Z"
+  },
+  {
+    "title": "Fullstack Resume",
+    "fileUrl": "https://example.com/resumes/fullstack.pdf",
+    "uploadedAt": "2025-06-15T09:15:00.000Z"
+  }
+]

@@ -1,0 +1,135 @@
+
+===============================
+Complete Api's List  
+===============================
+
+1️⃣ Auth Routes (auth.routes.js)
+
+Meethos    URL                Role       Description
+
+POST	/api/auth/register	public	Register new user (seeker or recruiter)
+POST	/api/auth/login	public	Login, returns JWT
+POST	/api/auth/logout	auth	Logout, invalidate token (optional)
+POST	/api/auth/forgot-password	public	Send password reset email
+POST	/api/auth/reset-password	public	Reset password using token
+POST	/api/auth/verify-email	auth	Verify email using token
+
+======================================================================
+2️⃣ User Routes (user.routes.js)
+
+Method	URL	Role	Description
+GET	/api/user/me	auth	Get own profile
+PUT	/api/user/me	auth	Update own profile
+PUT	/api/user/me/password	auth	Change password
+GET	/api/user/:id	admin	Get any user profile
+GET	/api/users	admin	List users with filters, pagination, role-based
+DELETE	/api/user/:id	admin	Delete user
+GET	/api/user/:id/resumes	auth/admin	List resumes of a user (for recruiter/admin)
+
+============================================
+3️⃣ Resume Routes (resume.routes.js)
+
+Method	URL	Role	Description
+POST	/api/resumes	seeker	Create a new resume
+GET	/api/resumes	seeker/recruiter/admin	List own resumes (or filtered)
+GET	/api/resumes/public	public	List public resumes with search & filters
+GET	/api/resumes/:id	auth	Get single resume (own or public)
+PUT	/api/resumes/:id	seeker	Update resume
+DELETE	/api/resumes/:id	seeker	Delete resume
+POST	/api/resumes/:id/upload	seeker	Upload files (PDF/Image) using Multer/GridFS
+GET	/api/resumes/:id/download/:fileId	auth	Download specific resume file
+
+Advanced Filters / Pagination:
+
+?page=1&limit=10&tags=React,Node&public=true&q=developer
+
+sort=-created_at for newest first
+
+===============================================================
+
+4️⃣ Job Routes (job.routes.js)
+
+Method	URL	Role	Description
+POST	/api/jobs	recruiter	Post new job
+GET	/api/jobs	public	List published jobs with search & filters
+GET	/api/jobs/:id	public/auth	Get job details
+PUT	/api/jobs/:id	recruiter	Update job (own)
+DELETE	/api/jobs/:id	recruiter	Delete job (own)
+GET	/api/jobs/:id/applications	recruiter	List applicants for this job
+PUT	/api/jobs/:id/status	recruiter	Change job status (draft/published/closed)
+GET	/api/jobs/search	public	Advanced search with: tags, salary range, employmentType, isRemote, text search
+
+Advanced Filters / Aggregation:
+
+$text search using title, description, tags, requirements
+
+Pagination with $facet
+
+$sort by createdAt, views, applicantsCount
+
+==================================================================================
+
+5️⃣ Application Routes (application.routes.js)
+
+Method	URL	Role	Description
+POST	/api/applications	seeker	Apply to a job with resume & cover letter
+GET	/api/applications	seeker	List own applications
+GET	/api/applications/:id	seeker/recruiter	Get single application
+PUT	/api/applications/:id/status	recruiter	Update status: applied, shortlisted, rejected, hired
+DELETE	/api/applications/:id	seeker/admin	Delete an application (admin can delete any)
+GET	/api/applications/job/:jobId	recruiter	List all applicants for a job (with filters)
+
+Advanced Aggregation Scenarios:
+
+$lookup from Job → Applications → Resume → User
+
+$match by status, recruiter, date range
+
+$group to count applications per job
+
+$facet for paginated results + counts
+
+
+================================================================================
+
+6️⃣ Admin Routes (admin.controller.js)
+
+Method	URL	Role	Description
+GET	/api/admin/users	admin	List all users
+GET	/api/admin/jobs	admin	List all jobs
+GET	/api/admin/resumes	admin	List all resumes
+GET	/api/admin/applications	admin	List all applications
+GET	/api/admin/stats	admin	SaaS dashboard stats (users, jobs, resumes, applications, subscriptions)
+DELETE	/api/admin/user/:id	admin	Delete any user
+DELETE	/api/admin/job/:id	admin	Delete any job
+DELETE	/api/admin/resume/:id	admin	Delete any resume
+DELETE	/api/admin/application/:id	admin	Delete any application
+
+============================================================
+
+7️⃣ File Upload / Download Routes (upload.middleware.js)
+
+Method	URL	Role	Description
+POST	/api/upload	auth	Upload resume file / profile avatar
+GET	/api/download/:fileId	auth	Download resume file or avatar
+
+==================================================================
+
+8️⃣ Extra SaaS Features / Optional Routes
+
+Method	URL	Role	Description
+POST	/api/notifications	admin/recruiter	Send in-app notifications or emails
+POST	/api/subscription/checkout	auth	Handle subscription payments (Stripe/PayPal)
+GET	/api/subscription/me	auth	Get subscription details
+PUT	/api/subscription/me	auth	Upgrade/Downgrade subscription
+
+
+
+
+
+Method	URL	Role	Description
+GET	/api/subscription	user	Get current subscription info
+POST	/api/subscription/upgrade	user	Upgrade subscription plan
+POST	/api/subscription/downgrade	user	Downgrade subscription plan
+POST	/api/subscription/checkout	user	Payment checkout for subscription
+GET	/api/subscription/plans	user	List available plans

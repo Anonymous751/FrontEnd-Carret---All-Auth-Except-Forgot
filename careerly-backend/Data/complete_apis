@@ -1,0 +1,671 @@
+Route & Method
+
+Access / Role
+
+Headers
+
+Body / FormData / Query Parameters
+
+URL Parameters
+
+Example Request
+
+Example Response
+
+Detailed Notes / Usage Tips
+
+This will serve as a developer-ready cheat sheet for all 50–51 APIs.
+
+Complete Backend API Notes
+<!-- ======================================================================= -->
+1️⃣ Auth APIs (6 Routes)
+<!-- ======================================================================= -->
+
+1.1 Register New User
+
+Route: POST /api/auth/register
+
+Access: Public
+
+Headers: Content-Type: application/json
+
+Body:
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "Password123",
+  "role": "seeker",
+  "bio": "Frontend Developer",
+  "location": { "city": "Delhi", "country": "India" },
+  "phone": "1234567890",
+  "avatarId": "abc123",
+  "skills": ["React", "JavaScript"],
+  "socials": { "github": "https://github.com/john" },
+  "subscription": { "tier": "free" }
+}
+
+
+Response Example:
+
+{
+  "success": true,
+  "message": "User registered successfully",
+  "user": { /* user object */ },
+  "otp": "123456"
+}
+
+
+Notes:
+
+OTP generated for verification.
+
+Password stored hashed.
+
+Email must be unique.
+
+<!-- -------------------------------------------------------------------------------------- -->
+
+1.2 Verify OTP
+
+Route: POST /api/auth/verify-otp
+
+Access: Public
+
+Body:
+
+{ "email": "john@example.com", "otp": "123456" }
+
+
+Response:
+
+{ "success": true, "message": "OTP verified. You can now login." }
+
+
+Notes: Marks user verified, clears OTP.
+
+<!-- ----------------------------------------------------------------------------------- -->
+
+1.3 Login
+
+Route: POST /api/auth/login
+
+Access: Public
+
+Body:
+
+{ "email": "john@example.com", "password": "Password123" }
+
+
+Response:
+
+{ "success": true, "message": "Login successful", "token": "<JWT_TOKEN>" }
+
+
+Notes: Only verified users can login; returns JWT for protected routes.
+
+<!-- --------------------------------------------------------------------------- -->
+
+1.4 Forgot Password
+
+Route: POST /api/auth/forgot-password
+
+Access: Public
+
+Body:
+
+{ "email": "john@example.com" }
+
+
+Response:
+
+{ "success": true, "message": "Password reset OTP sent", "otp": "654321" }
+
+
+Notes: OTP valid for limited time; in production send via email/SMS.
+
+<!-- ----------------------------------------------------------------------------------- -->
+
+1.5 Reset Password
+
+Route: POST /api/auth/reset-password
+
+Access: Public
+
+Body:
+
+{ "email": "john@example.com", "otp": "654321", "newPassword": "NewPassword123" }
+
+
+Response:
+
+{ "success": true, "message": "Password reset successfully" }
+
+
+Notes: Validates OTP, hashes new password, clears OTP.
+
+<!-- ------------------------------------------------------------------------------ -->
+
+1.6 Logout
+
+Route: POST /api/auth/logout
+
+Access: Private (JWT required)
+
+Headers: Authorization: Bearer <JWT_TOKEN>
+
+Response:
+
+{ "success": true, "message": "Logout successful" }
+
+
+Notes: Stateless JWT logout; optional token blacklist for invalidation.
+
+
+<!-- ================================================================= -->
+2️⃣ Job APIs (8 Routes)
+<!-- ================================================================= -->
+
+2.1 Create Job
+
+Route: POST /api/jobs/create-job
+
+Access: Recruiter only
+
+Headers: Authorization: Bearer <JWT_TOKEN>, Content-Type: application/json
+
+Body:
+
+{
+  "title": "Frontend Developer",
+  "description": "3 years React experience",
+  "requirements": ["React", "JS", "CSS"],
+  "responsibilities": ["Develop UI", "Fix bugs"],
+  "salary": { "min": 30000, "max": 50000, "currency": "INR" },
+  "employmentType": "full-time",
+  "isRemote": true,
+  "tags": ["React", "JavaScript"],
+  "status": "published"
+}
+
+
+Response: Job object with _id.
+
+Notes: Only recruiters can create jobs.
+
+<!-- ---------------------------------------------------------------------------- -->
+
+2.2 List All Jobs
+
+Route: GET /api/jobs/get-all-jobs
+
+Access: Public
+
+Query Params: Optional: page, limit
+
+Response: Array of job objects.
+
+Notes: Returns published jobs; public access.
+
+<!-- ----------------------------------------------------------------- -->
+
+2.3 Get Single Job
+
+Route: GET /api/jobs/get-job/:id
+
+Access: Public/Auth
+
+URL Parameter: :id → Job ObjectId
+
+Response: Single job object.
+
+<!-- --------------------------------------------------------- -->
+
+2.4 Update Job
+
+Route: PUT /api/jobs/update-job/:id
+
+Access: Recruiter only
+
+Headers: Authorization: Bearer <JWT_TOKEN>
+
+Body: Fields to update (same as create).
+
+Notes: Can only update own jobs.
+
+<!-- ---------------------------------------------------------- -->
+
+2.5 Delete Job
+
+Route: DELETE /api/jobs/delete-job/:id
+
+Access: Recruiter only
+
+Notes: Deletes own job; related applications may be affected.
+
+<!-- ---------------------------------------------------------------------- -->
+
+2.6 Change Job Status
+
+Route: PUT /api/jobs/:id/change-status
+
+Access: Recruiter only
+
+Body:
+
+{ "status": "draft" } // or "published", "closed"
+
+
+Notes: Updates job status.
+
+<!-- -------------------------------------------------------------------- -->
+
+2.7 List Applicants for Job
+
+Route: GET /api/jobs/:id/list-applications
+
+Access: Recruiter only
+
+Notes: Returns applications submitted for the specific job.
+
+<!-- ------------------------------------------------------------------ -->
+
+2.8 Search Jobs
+
+Route: GET /api/jobs/search-jobs
+
+Access: Public
+
+Query Params: tags, salary[min,max], employmentType, isRemote, text
+
+Notes: Advanced filtering and text search.
+
+<!-- ============================================================== -->
+3️⃣ Resume APIs (7 Routes)
+<!-- ============================================================== -->
+
+3.1 Create Resume
+
+Route: POST /api/resumes/create-resume
+
+Access: Seeker only
+
+Body:
+
+{
+  "title": "Frontend Developer Resume",
+  "textSearch": "React experience",
+  "public": true,
+  "tags": ["React", "JS"]
+}
+
+
+Notes: Creates resume for logged-in seeker.
+
+3.2 List Resumes
+
+Route: GET /api/resumes/get-resumes
+
+Access: Seeker/Recruiter/Admin
+
+Query Params: page, limit, search, public
+
+3.3 Get Single Resume
+
+Route: GET /api/resumes/:id
+
+Access: Authenticated (own or public)
+
+3.4 Update Resume
+
+Route: PUT /api/resumes/:id
+
+Access: Seeker (owner)
+
+Body: Any fields to update.
+
+3.5 Delete Resume
+
+Route: DELETE /api/resumes/:id
+
+Access: Seeker (owner)
+
+3.6 Upload File to Resume
+
+Route: POST /api/resumes/:id/upload-file
+
+Access: Seeker (owner)
+
+Body: FormData
+
+Key: file → File (PDF/image)
+
+Optional: coverLetter, message
+
+3.7 Download File
+
+Route: GET /api/resumes/:id/download-file/:fileId
+
+Access: Authenticated
+
+Notes: Downloads specific file from GridFS.
+
+4️⃣ Application APIs (6 Routes)
+4.1 Apply to Job
+
+Route: POST /api/applications/apply-job
+
+Access: Seeker only
+
+Body: FormData
+
+Key: resume → PDF/image
+
+Optional: coverLetter, message
+
+4.2 List Own Applications
+
+Route: GET /api/applications/list-own-jobs
+
+Access: Seeker only
+
+4.3 Get Single Application
+
+Route: GET /api/applications/get-single-application/:id
+
+Access: Seeker or Recruiter
+
+4.4 Update Application Status
+
+Route: PUT /api/applications/:id/update-status
+
+Access: Recruiter only
+
+Body:
+
+{ "status": "shortlisted" } // or "pending", "rejected", "hired"
+
+4.5 Delete Application
+
+Route: DELETE /api/applications/delete-application/:id
+
+Access: Seeker/Admin
+
+4.6 List All Applicants for Job
+
+Route: GET /api/applications/job/list-all-applicants-from-single-job/:jobId
+
+Access: Recruiter only
+
+5️⃣ Admin APIs (9 Routes)
+5.1 List Users
+
+GET /api/admin/users
+
+Access: Admin only
+
+5.2 List Jobs
+
+GET /api/admin/jobs
+
+Access: Admin only
+
+5.3 List Resumes
+
+GET /api/admin/resumes
+
+Access: Admin only
+
+5.4 List Applications
+
+GET /api/admin/applications
+
+Access: Admin only
+
+5.5 Delete User
+
+DELETE /api/admin/users/:id
+
+Access: Admin only
+
+5.6 Delete Job
+
+DELETE /api/admin/jobs/:id
+
+Access: Admin only
+
+5.7 Delete Resume
+
+DELETE /api/admin/resumes/:id
+
+Access: Admin only
+
+5.8 Delete Application
+
+DELETE /api/admin/applications/:id
+
+Access: Admin only
+
+5.9 SaaS Dashboard Stats
+
+GET /api/admin/stats
+
+Access: Admin only
+
+Response Example:
+
+{
+  "totalUsers": 120,
+  "totalJobs": 45,
+  "totalResumes": 300,
+  "totalApplications": 250
+}
+<!-- ============================================================================================== -->
+User APIs (7 Routes)
+<!-- =============================================================================================== -->
+1.1 Get Own Profile
+
+Route: GET /api/user/me
+
+Access: Authenticated (any role)
+
+Headers: Authorization: Bearer <JWT_TOKEN>
+
+Body: None
+
+Response Example:
+
+{
+  "_id": "650d1f3b2a1c4f00123abcd1",
+  "firstName": "Michael",
+  "lastName": "Johnson",
+  "email": "michael.johnson@example.com",
+  "role": "seeker",
+  "bio": "Passionate software engineer...",
+  "location": {
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "USA"
+  },
+  "phone": "+1 415-555-9876",
+  "skills": ["JavaScript", "React", "Node.js"],
+  "socials": {
+    "linkedin": "https://linkedin.com/in/michaeljohnson",
+    "github": "https://github.com/michaeljohnson"
+  },
+  "isVerified": false,
+  "subscription": {
+    "tier": "pro",
+    "expiresAt": "2025-12-31T23:59:59.000Z"
+  }
+}
+
+
+Notes: Returns profile of logged-in user.
+
+<!-- --------------------------------------------------------------------------- -->
+
+1.2 Update Own Profile
+
+Route: PUT /api/user/me
+
+Access: Authenticated (any role)
+
+Headers: Authorization: Bearer <JWT_TOKEN>, Content-Type: application/json
+
+Body Example:
+
+{
+  "firstName": "Michael",
+  "lastName": "Johnson",
+  "bio": "Updated bio here",
+  "location": {
+    "city": "Los Angeles",
+    "region": "CA",
+    "country": "USA"
+  },
+  "phone": "+1 415-555-0000",
+  "skills": ["JavaScript", "React", "Node.js", "TypeScript"],
+  "socials": {
+    "linkedin": "https://linkedin.com/in/michaeljohnson",
+    "github": "https://github.com/michaeljohnson"
+  }
+}
+
+
+Notes: Only include fields you want to update.
+
+<!-- ---------------------------------------------------------------------------- -->
+
+1.3 Change Password
+
+Route: PUT /api/user/me/password
+
+Access: Authenticated
+
+Body Example:
+
+{
+  "oldPassword": "Michael@123",
+  "newPassword": "Michael@456"
+}
+
+
+Notes: Validates old password before updating.
+
+<!-- ------------------------------------------------------------------------------------ -->
+
+1.4 Get Any User Profile
+
+Route: GET /api/user/:id
+
+Access: Admin only
+
+URL Params: :id → User ObjectId
+
+Notes: Returns profile of any user.
+
+<!-- ----------------------------------------------------------------------------- -->
+
+1.5 List Users
+
+Route: GET /api/users
+
+Access: Admin only
+
+Query Params Example:
+
+?page=1&limit=10&role=seeker&search=React
+
+
+Notes: Supports pagination, role filter, and text search.
+
+<!-- ------------------------------------------------------------------------------ -->
+
+1.6 Delete User
+
+Route: DELETE /api/user/:id
+
+Access: Admin only
+
+URL Params: :id → User ObjectId
+
+Response Example:
+
+{ "message": "User deleted successfully" }
+
+
+Notes: Permanently deletes user.
+
+<!-- ---------------------------------------------------------------------------------- -->
+
+1.7 List User’s Resumes
+
+Route: GET /api/user/:id/resumes
+
+Access: Authenticated user (own) or Admin
+
+URL Params: :id → User ObjectId
+
+Response Example:
+
+[
+  {
+    "title": "Frontend Developer Resume",
+    "fileUrl": "https://example.com/resumes/frontend.pdf",
+    "uploadedAt": "2025-05-10T12:30:00.000Z"
+  },
+  {
+    "title": "Fullstack Resume",
+    "fileUrl": "https://example.com/resumes/fullstack.pdf",
+    "uploadedAt": "2025-06-15T09:15:00.000Z"
+  }
+]
+
+
+Notes: Returns list of resumes uploaded by the user.
+
+2️⃣ Auth APIs (6 Routes)
+
+(As previously detailed, 1. Register, 2. Verify OTP, 3. Login, 4. Forgot Password, 5. Reset Password, 6. Logout)
+
+Notes: JWT for protected routes, OTP for verification and password reset, stateless JWT logout.
+
+3️⃣ Job APIs (8 Routes)
+
+(As previously detailed, including Create, List, Get, Update, Delete, Change Status, List Applicants, Search Jobs)
+
+Notes: Roles: Recruiter for create/update/delete/status, public for listing/search. Filters available for search.
+
+4️⃣ Resume APIs (7 Routes)
+
+(As previously detailed, including Create, List, Get, Update, Delete, Upload File, Download File)
+
+Notes: Seeker owns resumes, files stored in GridFS, supports public/private resumes.
+
+5️⃣ Application APIs (6 Routes)
+
+(As previously detailed, including Apply, List Own, Get Single, Update Status, Delete, List All Applicants)
+
+Notes: Seeker applies, recruiter manages applications. File upload via FormData.
+
+6️⃣ Admin APIs (9 Routes)
+
+(As previously detailed, including List/Delete Users, Jobs, Resumes, Applications, Stats)
+
+Notes: Admin has full access, supports filters and pagination for listing endpoints.
+
+✅ General Notes Across All APIs
+
+Authentication: JWT required for protected routes.
+
+Roles: seeker, recruiter, admin.
+
+File Uploads: Use FormData with key resume or file.
+
+Pagination: page & limit supported on listing routes.
+
+Text Search & Filters: Jobs, Resumes, Applications, Users support filtering.
+
+OTP: Registration and forgot-password flows use OTP.

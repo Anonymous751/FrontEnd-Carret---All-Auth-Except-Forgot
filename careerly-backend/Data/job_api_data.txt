@@ -1,0 +1,190 @@
+1️⃣ Create New Job
+
+Route: POST /api/jobs/create-job
+
+Access: Recruiter (authenticated)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example:
+
+{
+  "title": "Senior Backend Developer",
+  "description": "Looking for a Node.js developer with experience in APIs",
+  "requirements": ["Node.js", "Express.js", "MongoDB"],
+  "responsibilities": ["Develop APIs", "Code reviews"],
+  "salary": { "min": 50000, "max": 70000, "currency": "INR" },
+  "employmentType": "full-time",
+  "isRemote": true,
+  "tags": ["Node.js", "Backend", "API"],
+  "status": "published"
+}
+
+
+Notes: Optional fields can be omitted. Only users with role recruiter can create jobs. Status defaults to "published" if not provided.
+
+2️⃣ List All Jobs (Public)
+
+Route: GET /api/jobs/get-all-jobs
+
+Access: Public
+
+Query Parameters (Optional):
+
+page → pagination page
+
+limit → number of jobs per page
+
+search → text search across title/description/requirements/tags
+
+Headers: None
+
+Example:
+
+GET http://localhost:1551/api/jobs/get-all-jobs?page=1&limit=10&search=Node.js
+
+
+Notes: Returns only jobs with status "published". No authentication required.
+
+3️⃣ Get Single Job
+
+Route: GET /api/jobs/get-job/:id
+
+Access: Public / Authenticated (optional token)
+
+URL Parameter: :id → Job ObjectId
+
+Headers: Optional Authorization
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/jobs/get-job/64ff7e4a8a1234567890abcd
+
+
+Notes: Public users can view only published jobs. Authenticated users may see extra details if your controller allows.
+
+4️⃣ Update Job
+
+Route: PUT /api/jobs/update-job/:id
+
+Access: Recruiter (owner only)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example (Partial Updates Allowed):
+
+{
+  "title": "Senior Node.js Backend Developer",
+  "salary": { "min": 55000, "max": 75000 },
+  "employmentType": "full-time",
+  "isRemote": false
+}
+
+
+Notes: Only the recruiter who created the job can update it. Only provided fields will be updated.
+
+5️⃣ Delete Job
+
+Route: DELETE /api/jobs/delete-job/:id
+
+Access: Recruiter (owner only)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Job ObjectId
+
+Body: None
+
+Notes: Permanently deletes the job. Only owner recruiter can perform this action.
+
+6️⃣ Change Job Status
+
+Route: PUT /api/jobs/:id/change-status
+
+Access: Recruiter (owner only)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+
+Body Example:
+
+{
+  "status": "closed"
+}
+
+
+Notes: Allowed values: "draft" | "published" | "closed". Only the owner recruiter can update status.
+
+7️⃣ List Applicants for Job
+
+Route: GET /api/jobs/:id/list-applications
+
+Access: Recruiter (owner only)
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Job ObjectId
+
+Body: None
+
+Notes: Returns all applicants who applied to this job. Only the owner recruiter can access.
+
+8️⃣ Search Jobs (Advanced Public Search)
+
+Route: GET /api/jobs/search-jobs
+
+Access: Public
+
+Query Parameters (Optional):
+
+tags → comma-separated tags, e.g., Node.js,React
+
+salaryMin → minimum salary
+
+salaryMax → maximum salary
+
+employmentType → "full-time" | "part-time" | "contract" | "internship" | "remote"
+
+isRemote → boolean, e.g., true
+
+text → text search across title, description, requirements, tags
+
+Headers: None
+
+Example:
+
+GET http://localhost:1551/api/jobs/search-jobs?tags=Node.js,React&salaryMin=50000&salaryMax=80000&employmentType=full-time&isRemote=true&text=Backend
+
+
+Notes: Returns only jobs with status "published". Supports multiple filters and full-text search.
+
+✅ General Notes
+
+Authentication: Recruiter-only routes require Bearer JWT in headers.
+
+Public Access: get-all-jobs, get-job/:id, search-jobs are public and don’t require token.
+
+Ownership: Update, delete, change-status, and list-applications require the recruiter to be the owner of the job.
+
+Status Visibility: Only "published" jobs are visible to public users. "draft" and "closed" are hidden unless accessed by owner.
+
+Optional Filters: Pagination, tags, salary, employment type, and remote status are optional for list/search routes.

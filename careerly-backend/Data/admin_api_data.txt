@@ -1,0 +1,257 @@
+Admin API Notes
+
+All routes in this file are protected and restricted to admin users only.
+You must include a Bearer JWT token in headers for every request.
+
+1️⃣ List All Users
+
+Route: GET /api/admin/users
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters (Optional):
+
+page → pagination page
+
+limit → items per page
+
+search → search by username, email, or role
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/admin/users?page=1&limit=10&search=kaman
+
+
+Notes:
+
+Returns all users in the system with optional filters.
+
+Only admins can access.
+
+2️⃣ List All Jobs
+
+Route: GET /api/admin/jobs
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters (Optional):
+
+page, limit → pagination
+
+status → filter by job status (draft, published, closed)
+
+recruiter → filter jobs posted by a specific recruiter
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/admin/jobs?page=1&limit=10&status=published
+
+
+Notes:
+
+Admin can see all jobs, regardless of status or ownership.
+
+3️⃣ List All Resumes
+
+Route: GET /api/admin/resumes
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters (Optional):
+
+page, limit → pagination
+
+search → text search across title, textSearch, or tags
+
+public → filter only public resumes
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/admin/resumes?page=1&limit=10&public=true&search=React
+
+
+Notes:
+
+Returns all resumes in the system, regardless of owner.
+
+4️⃣ List All Applications
+
+Route: GET /api/admin/applications
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters (Optional):
+
+page, limit → pagination
+
+status → filter applications by status (pending, shortlisted, rejected, hired)
+
+jobId → filter applications for a specific job
+
+Body: None
+
+Example:
+
+GET http://localhost:1551/api/admin/applications?page=1&limit=10&status=shortlisted
+
+
+Notes:
+
+Admin can view all applications, regardless of seeker or job owner.
+
+5️⃣ Delete Any User
+
+Route: DELETE /api/admin/users/:id
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → User ObjectId
+
+Body: None
+
+Notes:
+
+Permanently deletes a user account.
+
+Should be used carefully as it may affect related jobs, resumes, and applications.
+
+6️⃣ Delete Any Job
+
+Route: DELETE /api/admin/jobs/:id
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Job ObjectId
+
+Body: None
+
+Notes:
+
+Admin can delete any job, regardless of who posted it.
+
+Will likely also remove related applications.
+
+7️⃣ Delete Any Resume
+
+Route: DELETE /api/admin/resumes/:id
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Resume ObjectId
+
+Body: None
+
+Notes:
+
+Admin can remove any resume, including uploaded files in GridFS if your controller deletes them.
+
+8️⃣ Delete Any Application
+
+Route: DELETE /api/admin/applications/:id
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+URL Parameter: :id → Application ObjectId
+
+Body: None
+
+Notes:
+
+Deletes any application in the system.
+
+Useful for removing spam or incorrect entries.
+
+9️⃣ Get SaaS Dashboard Stats
+
+Route: GET /api/admin/stats
+
+Access: Admin only
+
+Headers:
+
+Authorization: Bearer <JWT_TOKEN>
+
+
+Query Parameters: None
+
+Body: None
+
+Example Response (Typical):
+
+{
+  "totalUsers": 120,
+  "totalJobs": 45,
+  "totalResumes": 300,
+  "totalApplications": 250,
+  "activeRecruiters": 20,
+  "activeSeekers": 100
+}
+
+
+Notes:
+
+Provides an overview of system statistics.
+
+Useful for dashboards and admin monitoring.
+
+✅ General Notes for Admin APIs
+
+Authentication: All admin routes require Bearer JWT token.
+
+Authorization: Restricted to users with role admin.
+
+Capabilities:
+
+View all entities (users, jobs, resumes, applications).
+
+Delete any entity in the system.
+
+Retrieve system-wide stats.
+
+Caution: Admin delete operations are powerful; related data may be affected (e.g., deleting a user may affect jobs/resumes/applications).

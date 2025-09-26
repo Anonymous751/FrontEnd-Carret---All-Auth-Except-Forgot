@@ -1,0 +1,59 @@
+📒 Upload API Notes
+Base URL
+
+/api
+
+1. Upload File (Avatar / Resume)
+
+POST /api/avatar/me/upload-avatar
+Auth: ✅ (protected, logged-in users only)
+
+Description: Upload a file to GridFS. Can be used for profile avatars or resumes.
+
+Middleware:
+
+protect → ensures user is authenticated
+
+upload.single("file") → expects a file field named file
+
+Request (multipart/form-data):
+
+Key	Type	Example	Notes
+file	File	avatar.png / resume.pdf	Required
+type	String	"avatar" or "resume"	Optional (if "avatar", updates user’s avatarId)
+
+Response (201):
+
+{
+  "message": "File uploaded successfully",
+  "fileId": "6512e3d1f14bac7a2f91c9e3",
+  "filename": "avatar-1695409200000.png",
+  "contentType": "image/png"
+}
+
+2. Download File (Avatar / Resume)
+
+GET /api/avatar/me/download-avatar/:fileId
+Auth: ✅ (protected, logged-in users only)
+
+Description: Download a file from GridFS by fileId.
+
+Params:
+
+fileId → GridFS ObjectId of the file
+
+Response (200):
+
+Streams the file (PDF, PNG, JPG, DOCX, etc.) directly to the client.
+
+Error (404):
+
+{
+  "message": "File not found"
+}
+
+✅ Summary
+
+POST /api/upload → Upload file (avatar/resume)
+
+GET /api/download/:fileId → Download file
